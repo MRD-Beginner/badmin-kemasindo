@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piala Kemerdekaan Badminton Cup 2026</title>
+<meta name="description" content="Website bagan turnamen badminton ganda — tim putra & putri, dan bagan pertandingan langsung dari panitia.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0a0f1a;
+    --bg-alt:#0c1220;
+    --surface:#121a2b;
+    --surface-hover:#182238;
+    --line:#232f47;
+    --accent:#f2c230;
+    --accent-dim:#c99f1f;
+    --accent-soft:rgba(242,194,48,.14);
+    --putri-accent:#38d4e0;
+    --putri-accent-dim:#1fa3ad;
+    --putri-soft:rgba(56,212,224,.14);
+    --win:#4ade80;
+    --win-soft:rgba(74,222,128,.14);
+    --text:#f3f5fb;
+    --text-dim:#8b93ab;
+    --text-faint:#4a5470;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',sans-serif; line-height:1.5;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(242,194,48,.07), transparent 45%),
+      radial-gradient(circle at 100% 20%, rgba(56,212,224,.06), transparent 40%);
+    background-attachment:fixed;
+  }
+  h1,h2,h3{ font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.01em; margin:0; }
+  .container{ max-width:1180px; margin:0 auto; padding:0 24px; }
+  a{ color:inherit; }
+
+  /* ---------- Navbar ---------- */
+  .navbar{
+    position:sticky; top:0; z-index:50; background:rgba(10,15,26,.85);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .navbar .container{ display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.15rem; text-decoration:none; }
+  .brand-mark{
+    width:14px; height:14px; border-radius:50% 50% 50% 4px;
+    background:linear-gradient(135deg, var(--accent), var(--putri-accent));
+  }
+  .nav-links{ list-style:none; display:flex; gap:22px; margin:0; padding:0; font-size:.9rem; flex-wrap:wrap; }
+  .nav-links a{ text-decoration:none; color:var(--text-dim); transition:.15s; }
+  .nav-links a:hover{ color:var(--text); }
+  @media(max-width:900px){ .nav-links{ display:none; } }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:100px 0 70px; text-align:center; }
+  .eyebrow{
+    display:inline-block; font-family:'Share Tech Mono',monospace; font-size:12px;
+    letter-spacing:.15em; text-transform:uppercase; color:var(--accent); margin-bottom:14px;
+  }
+  .eyebrow.putri{ color:var(--putri-accent); }
+  .hero h1{ font-size:clamp(2rem,5vw,3.4rem); margin-bottom:16px; }
+  .hero h1 span{ color:var(--accent); }
+  .hero p{ color:var(--text-dim); max-width:560px; margin:0 auto; font-size:1.05rem; }
+
+  .section-divider{ height:1px; background:var(--line); max-width:1180px; margin:0 auto; }
+  section{ padding:64px 0; }
+  .section-head{ max-width:640px; margin:0 auto 40px; text-align:center; }
+  .section-head h2{ font-size:clamp(1.5rem,3vw,2.1rem); margin:8px 0 10px; }
+  .section-head p{ color:var(--text-dim); margin:0; }
+  .section-head .eyebrow.putri{ color:var(--putri-accent); }
+
+  /* ---------- Team roster cards ---------- */
+  .teams-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .team-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px;
+    position:relative; overflow:hidden;
+  }
+  .team-card::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:3px;
+    background:linear-gradient(90deg, var(--accent), #fff2b8);
+  }
+  .team-card.putri::before{ background:linear-gradient(90deg, var(--putri-accent), #c7f5f9); }
+  .team-card .seed{
+    font-family:'Share Tech Mono',monospace; font-size:10.5px; color:var(--text-faint);
+    letter-spacing:.08em; margin-bottom:6px; display:block;
+  }
+  .team-card h3{ font-size:.98rem; color:var(--accent); line-height:1.35; }
+  .team-card.putri h3{ color:var(--putri-accent); }
+
+  /* ---------- Bracket ---------- */
+  .bracket-hint{
+    font-size:13px; color:var(--text-dim); margin-bottom:22px;
+    background:var(--surface); border:1px solid var(--line); padding:12px 16px;
+    border-radius:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .bracket-hint .key{
+    font-family:'Share Tech Mono',monospace; background:var(--bg-alt); border:1px solid var(--line);
+    padding:2px 7px; border-radius:5px; color:var(--accent); font-size:12px;
+  }
+  .brk-scope.putri .bracket-hint .key{ color:var(--putri-accent); }
+  .brk-outer{ position:relative; }
+  .brk-scroll{ overflow-x:auto; overflow-y:hidden; padding-bottom:14px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+  .brk-scroll::-webkit-scrollbar{ height:8px; }
+  .brk-scroll::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }
+  .brk-inner{ position:relative; display:flex; }
+  .brk-connectors{ position:absolute; top:0; left:0; pointer-events:none; }
+  .brk-round-col{ position:relative; width:230px; flex-shrink:0; }
+  .brk-round-title{
+    position:absolute; top:-36px; left:0; width:100%; text-align:center;
+    font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--text-faint);
+  }
+  .brk-match{
+    position:absolute; left:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    width:204px; overflow:hidden; cursor:default; transition:.15s;
+  }
+  .brk-match.clickable{ cursor:pointer; }
+  .brk-match.clickable:hover{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent-dim); }
+  .putri .brk-match.clickable:hover{ border-color:var(--putri-accent); box-shadow:0 0 0 1px var(--putri-accent-dim); }
+  .brk-slot{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:9px 12px; font-size:12.5px; border-bottom:1px solid var(--line); color:var(--text);
+  }
+  .brk-slot:last-child{ border-bottom:none; }
+  .brk-slot .brk-tname{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .brk-slot.tbd .brk-tname{ color:var(--text-faint); }
+  .brk-slot.winner{ background:var(--win-soft); }
+  .brk-slot.winner .brk-tname{ color:var(--win); font-weight:600; }
+  .brk-slot.loser .brk-tname{ color:var(--text-faint); text-decoration:line-through; text-decoration-color:var(--text-faint); }
+  .brk-slot .brk-chk{ width:14px; height:14px; flex-shrink:0; color:var(--win); opacity:0; }
+  .brk-slot.winner .brk-chk{ opacity:1; }
+  .brk-match-tag{ font-family:'Share Tech Mono',monospace; font-size:9.5px; color:var(--text-faint); text-align:center; padding:5px 0 0; letter-spacing:.05em; }
+  .brk-scrollbtns{ display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+  .brk-scrollbtn{
+    width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:var(--surface);
+    color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .brk-scrollbtn:hover{ color:var(--accent); border-color:var(--accent-dim); }
+  .putri .brk-scrollbtn:hover{ color:var(--putri-accent); border-color:var(--putri-accent-dim); }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(4,7,14,.75); z-index:100;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:28px;
+    width:100%; max-width:400px; position:relative;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px; background:none; border:none; color:var(--text-dim);
+    font-size:1.1rem; cursor:pointer;
+  }
+  .modal-box h3{ font-size:1.2rem; margin-bottom:16px; }
+  .modal-vs{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; font-weight:600; }
+  .modal-vs .dim{ color:var(--text-faint); font-size:.8rem; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:.82rem; color:var(--text-dim); margin-bottom:6px; }
+  .field select, .field input{
+    width:100%; padding:10px 12px; background:var(--bg-alt); border:1px solid var(--line);
+    border-radius:8px; color:var(--text); font-size:.92rem; font-family:inherit;
+  }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; padding:10px 20px;
+    border-radius:8px; font-weight:600; font-size:.9rem; cursor:pointer; border:1px solid transparent;
+    text-decoration:none;
+  }
+  .btn-primary{ background:var(--accent); color:#1f1706; }
+  .btn-primary:hover{ background:#ffd75c; }
+  .btn-ghost{ background:none; border-color:var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--accent-dim); }
+  .modal-msg{ margin-top:12px; font-size:.85rem; color:#e5484d; min-height:1em; }
+
+  footer{ padding:36px 0; border-top:1px solid var(--line); text-align:center; color:var(--text-faint); font-size:.85rem; }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container">
+    <a href="#hero" class="brand"><span class="brand-mark"></span> BADMINTON CUP</a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#hero">Beranda</a></li>
+        <li><a href="#teams-putra">Tim Putra</a></li>
+        <li><a href="#teams-putri">Tim Putri</a></li>
+        <li><a href="#bracket-putra">Bagan Putra</a></li>
+        <li><a href="#bracket-putri">Bagan Putri</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="container">
+    <div class="eyebrow">Musim 2026</div>
+    <h1>Turnamen <span>Badminton</span> Ganda</h1>
+    <p>Bagan pertandingan ganda putra & putri, klik salah satu laga untuk memperbarui pemenang. Bagan otomatis maju ke babak berikutnya.</p>
+  </div>
+</section>
+
+<!-- ============================ TEAMS PUTRA ============================ -->
+<section id="teams-putra">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Pasangan Peserta</span>
+      <h2>Ganda Putra</h2>
+      <p>20 pasangan resmi terdaftar.</p>
+    </div>
+    <div class="teams-grid" id="teamsGridPutra"></div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ============================ TEAMS PUTRI ============================ -->
+<section id="teams-putri">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow putri">Pasangan Peserta</span>
+      <h2>Ganda Putri</h2>
+      <p>10 pasangan resmi terdaftar.</p>
+    </div>
+    <div class="teams-grid" id="teamsGridPutri"></div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ============================ BRACKET PUTRA ============================ -->
+<section id="bracket-putra">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Bagan Pertandingan</span>
+      <h2>Jalur Menuju Juara — Ganda Putra</h2>
+    </div>
+    <div class="brk-scope" id="scopePutra">
+      <div class="bracket-hint">
+        Klik salah satu laga untuk menentukan pemenang &mdash; perlu <span class="key">kode verifikasi panitia</span> untuk menyimpan hasil.
+      </div>
+      <div class="brk-outer">
+        <div class="brk-scroll" id="brkScrollPutra">
+          <div class="brk-inner" id="brkInnerPutra"></div>
+        </div>
+        <div class="brk-scrollbtns">
+          <button class="brk-scrollbtn" data-scroll="putra" data-dir="-1" type="button">&#10094;</button>
+          <button class="brk-scrollbtn" data-scroll="putra" data-dir="1" type="button">&#10095;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ============================ BRACKET PUTRI ============================ -->
+<section id="bracket-putri">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow putri">Bagan Pertandingan</span>
+      <h2>Jalur Menuju Juara — Ganda Putri</h2>
+    </div>
+    <div class="brk-scope putri" id="scopePutri">
+      <div class="bracket-hint">
+        Klik salah satu laga untuk menentukan pemenang &mdash; perlu <span class="key">kode verifikasi panitia</span> untuk menyimpan hasil.
+      </div>
+      <div class="brk-outer">
+        <div class="brk-scroll" id="brkScrollPutri">
+          <div class="brk-inner" id="brkInnerPutri"></div>
+        </div>
+        <div class="brk-scrollbtns">
+          <button class="brk-scrollbtn" data-scroll="putri" data-dir="-1" type="button">&#10094;</button>
+          <button class="brk-scrollbtn" data-scroll="putri" data-dir="1" type="button">&#10095;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Panitia Turnamen Badminton Cup. Seluruh hak cipta dilindungi.
+</footer>
+
+<!-- ============================ WINNER MODAL (shared) ============================ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="Tutup">✕</button>
+    <h3>Input Hasil Pertandingan</h3>
+    <div class="modal-vs">
+      <span id="modalTeamA">Tim A</span>
+      <span class="dim">VS</span>
+      <span id="modalTeamB">Tim B</span>
+    </div>
+    <form id="winnerForm">
+      <div class="field">
+        <label for="winnerSelect">Pilih Pemenang</label>
+        <select id="winnerSelect" required>
+          <option value="">-- Pilih Pemenang --</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="matchCode">Kode Verifikasi Panitia</label>
+        <input type="password" id="matchCode" placeholder="Masukkan kode panitia" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modalCancelBtn" style="display:none;border-color:#e5484d;color:#e5484d">Batalkan Hasil</button>
+        <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Simpan</button>
+      </div>
+      <div class="modal-msg" id="modalMsg"></div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  /* =========================================================================
+     SUPABASE
+     Dedicated table for this badminton-only site. Both draws (putra & putri)
+     share it, told apart with a prefixed match_key: "putra_sf1", "putri_ms1".
+
+     Required table (create once in this Supabase project's SQL editor):
+
+       create table badminton_bracket_results (
+         match_key  text primary key,
+         winner_id  text,
+         updated_at timestamptz default now()
+       );
+       alter table badminton_bracket_results enable row level security;
+       create policy "public read"  on badminton_bracket_results for select using (true);
+       create policy "public write" on badminton_bracket_results for insert with check (true);
+       create policy "public update" on badminton_bracket_results for update using (true);
+
+     If the table doesn't exist yet, results just won't save until it's created.
+  ========================================================================= */
+  const SUPABASE_URL = "https://nhrlwfgyvfgbvjdvkhsw.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_z14YI9uTMq_Gujo82jQpeA_kRW9d3w9";
+  const sb = (typeof supabase !== "undefined")
+    ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  const TABLE_NAME = "badminton_bracket_results";
+  const MATCH_CODE = "BADMINTON16"; // verification code required to save a result
+
+  /* =========================================================================
+     DATA — GANDA PUTRA (20 pasangan)
+  ========================================================================= */
+  const TEAMS_PUTRA = {
+    p1:  { name: "Andrico & Aldo Prabowo" },
+    p2:  { name: "Yusuf & Nanda" },
+    p3:  { name: "M. Sukri Wahyudi & Ferdi Anugrah" },
+    p4:  { name: "Riki Septriadi & Rahmat A" },
+    p5:  { name: "Rizky Dwi & Fitrah" },
+    p6:  { name: "Desrial Ori & Yendi Kurniawan" },
+    p7:  { name: "Marahoddin & Tengku Zacky" },
+    p8:  { name: "M Hafiz & Icing Junarlon" },
+    p9:  { name: "Ridho & Horas Danil" },
+    p10: { name: "Kadri & Jontoni" },
+    p11: { name: "Hasan Basri & Rahmad Fadila" },
+    p12: { name: "Yusril & Jefri Kurniawan" },
+    p13: { name: "Petrianus & Imkal" },
+    p14: { name: "Bahagia Sihombing & Eduart" },
+    p15: { name: "Ramadhani Pratama & Devi Diyanto" },
+    p16: { name: "Samsul & Heru" },
+    p17: { name: "Hikmil & Dian" },
+    p18: { name: "Dicky Hermansyah & Nurman Yusuf" },
+    p19: { name: "Syafrima Dodi & Arif Novian" },
+    p20: { name: "Andi Sholehuddin & Fatir" },
+  };
+
+  /*
+    STRUKTUR BAGAN — GANDA PUTRA (20 pasangan / 19 laga total):
+
+    1) "Babak Pertama"     : 10 laga langsung (1v2, 3v4 ... 19v20)
+    2) "Semifinal"          : 5 laga dari pemenang babak pertama -> sf1..sf5
+    3) "Perebutan Final"    : sf1 BYE langsung; sf2 vs sf3 -> pf1; sf4 vs sf5 -> pf2
+    4) "Penentuan Finalis"  : sf1 vs pf1 -> wf1 (pf2 BYE, menunggu final)
+    5) "Final"              : wf1 vs pf2
+  */
+  const BRACKET_PUTRA = [
+    {
+      label: "Babak Pertama",
+      matches: [
+        { key: "r1m1",  a: { type: "team", id: "p1" },  b: { type: "team", id: "p2" } },
+        { key: "r1m2",  a: { type: "team", id: "p3" },  b: { type: "team", id: "p4" } },
+        { key: "r1m3",  a: { type: "team", id: "p5" },  b: { type: "team", id: "p6" } },
+        { key: "r1m4",  a: { type: "team", id: "p7" },  b: { type: "team", id: "p8" } },
+        { key: "r1m5",  a: { type: "team", id: "p9" },  b: { type: "team", id: "p10" } },
+        { key: "r1m6",  a: { type: "team", id: "p11" }, b: { type: "team", id: "p12" } },
+        { key: "r1m7",  a: { type: "team", id: "p13" }, b: { type: "team", id: "p14" } },
+        { key: "r1m8",  a: { type: "team", id: "p15" }, b: { type: "team", id: "p16" } },
+        { key: "r1m9",  a: { type: "team", id: "p17" }, b: { type: "team", id: "p18" } },
+        { key: "r1m10", a: { type: "team", id: "p19" }, b: { type: "team", id: "p20" } },
+      ]
+    },
+    {
+      label: "Semifinal",
+      matches: [
+        { key: "sf1", a: { type: "winner", ref: "r1m1" },  b: { type: "winner", ref: "r1m2" } },
+        { key: "sf2", a: { type: "winner", ref: "r1m3" },  b: { type: "winner", ref: "r1m4" } },
+        { key: "sf3", a: { type: "winner", ref: "r1m5" },  b: { type: "winner", ref: "r1m6" } },
+        { key: "sf4", a: { type: "winner", ref: "r1m7" },  b: { type: "winner", ref: "r1m8" } },
+        { key: "sf5", a: { type: "winner", ref: "r1m9" },  b: { type: "winner", ref: "r1m10" } },
+      ]
+    },
+    {
+      label: "Perebutan Final",
+      matches: [
+        { key: "pf1", a: { type: "winner", ref: "sf2" }, b: { type: "winner", ref: "sf3" } },
+        { key: "pf2", a: { type: "winner", ref: "sf4" }, b: { type: "winner", ref: "sf5" } },
+        // sf1 tidak bertanding di babak ini (bye) — menunggu di Penentuan Finalis
+      ]
+    },
+    {
+      label: "Penentuan Finalis",
+      matches: [
+        { key: "wf1", a: { type: "winner", ref: "sf1" }, b: { type: "winner", ref: "pf1" } },
+        // pf2 tidak bertanding di babak ini (bye) — menunggu di Final
+      ]
+    },
+    {
+      label: "Final",
+      matches: [
+        { key: "f1", a: { type: "winner", ref: "wf1" }, b: { type: "winner", ref: "pf2" } },
+      ]
+    }
+  ];
+
+  /* =========================================================================
+     DATA — GANDA PUTRI (10 pasangan)
+  ========================================================================= */
+  const TEAMS_PUTRI = {
+    w1:  { name: "Rindah & Putri" },
+    w2:  { name: "Bunga & Fatimah" },
+    w3:  { name: "Nadila & Dhea" },
+    w4:  { name: "Novita & Riani" },
+    w5:  { name: "Naomi & Bu Devita" },
+    w6:  { name: "Melda & Silvi" },
+    w7:  { name: "Rika & Yana" },
+    w8:  { name: "Lia & Rahma" },
+    w9:  { name: "Cindy & Sofia" },
+    w10: { name: "Rahmi Aulia & Sri Ratih" },
+  };
+
+  /*
+    STRUKTUR BAGAN — GANDA PUTRI (10 pasangan / 9 laga total):
+
+    1) "Babak Pertama"  : 2v3, 4v5, 6v7, 8v9 -> ms1..ms4 (pasangan 1 & 10 BYE)
+    2) "Babak Kedua"     : 1 vs ms1 -> wms1 ; 10 vs ms4 -> wms2 (ms2, ms3 BYE)
+    3) "Perebutan Final" : wms1 vs ms2 -> pf1 ; wms2 vs ms3 -> pf2
+    4) "Final"           : pf1 vs pf2
+  */
+  const BRACKET_PUTRI = [
+    {
+      label: "Babak Pertama",
+      matches: [
+        { key: "ms1", a: { type: "team", id: "w2" }, b: { type: "team", id: "w3" } },
+        { key: "ms2", a: { type: "team", id: "w4" }, b: { type: "team", id: "w5" } },
+        { key: "ms3", a: { type: "team", id: "w6" }, b: { type: "team", id: "w7" } },
+        { key: "ms4", a: { type: "team", id: "w8" }, b: { type: "team", id: "w9" } },
+        // w1 dan w10 tidak bertanding di babak ini (bye) — langsung ke Babak Kedua
+      ]
+    },
+    {
+      label: "Babak Kedua",
+      matches: [
+        { key: "wms1", a: { type: "team", id: "w1" },   b: { type: "winner", ref: "ms1" } },
+        { key: "wms2", a: { type: "team", id: "w10" },  b: { type: "winner", ref: "ms4" } },
+        // ms2 dan ms3 tidak bertanding di babak ini (bye) — menunggu di Perebutan Final
+      ]
+    },
+    {
+      label: "Perebutan Final",
+      matches: [
+        { key: "pf1", a: { type: "winner", ref: "wms1" }, b: { type: "winner", ref: "ms2" } },
+        { key: "pf2", a: { type: "winner", ref: "wms2" }, b: { type: "winner", ref: "ms3" } },
+      ]
+    },
+    {
+      label: "Final",
+      matches: [
+        { key: "f1", a: { type: "winner", ref: "pf1" }, b: { type: "winner", ref: "pf2" } },
+      ]
+    }
+  ];
+
+  /* =========================================================================
+     ROSTER RENDERING (badminton: pasangan ganda, tanpa daftar anggota panjang)
+  ========================================================================= */
+  function renderRoster(containerId, teams, extraClass){
+    const grid = document.getElementById(containerId);
+    if(!grid) return;
+    grid.innerHTML = Object.entries(teams).map(([id, t], idx) => `
+      <div class="team-card${extraClass ? ' ' + extraClass : ''}">
+        <span class="seed">PASANGAN ${idx + 1}</span>
+        <h3>${t.name}</h3>
+      </div>
+    `).join("");
+  }
+  renderRoster("teamsGridPutra", TEAMS_PUTRA);
+  renderRoster("teamsGridPutri", TEAMS_PUTRI, "putri");
+
+  /* =========================================================================
+     GENERIC BRACKET CONTROLLER
+  ========================================================================= */
+  const MATCH_H = 84;
+  const V_GAP = 24;
+
+  function createBracketController(cfg){
+    const { id, teams, rounds, innerId, scrollId } = cfg;
+    const MATCH_BY_KEY = {};
+    rounds.forEach((round, rIdx)=>{
+      round.matches.forEach((m, mIdx)=>{
+        MATCH_BY_KEY[m.key] = { match:m, roundIdx:rIdx, matchIdx:mIdx };
+      });
+    });
+
+    let state = {};       // rawKey -> { winner_id }
+    const centerCache = {};
+
+    function storageKey(rawKey){ return id + "_" + rawKey; }
+
+    function resolveSlot(slotDef){
+      if(!slotDef) return null;
+      if(slotDef.type === 'team') return slotDef.id;
+      if(slotDef.type === 'winner') return getWinnerByKey(slotDef.ref);
+      if(slotDef.type === 'loser') return getLoserByKey(slotDef.ref);
+      return null;
+    }
+    function getTeamA(m){ return resolveSlot(m.a); }
+    function getTeamB(m){ return resolveSlot(m.b); }
+    function getWinnerByKey(key){
+      const entry = MATCH_BY_KEY[key];
+      if(!entry) return null;
+      const m = entry.match;
+      const a = getTeamA(m), b = getTeamB(m);
+      if(!a || !b) return null;
+      const rec = state[key];
+      return rec ? rec.winner_id : null;
+    }
+    function getLoserByKey(key){
+      const entry = MATCH_BY_KEY[key];
+      if(!entry) return null;
+      const m = entry.match;
+      const a = getTeamA(m), b = getTeamB(m);
+      if(!a || !b) return null;
+      const rec = state[key];
+      if(!rec || !rec.winner_id) return null;
+      return rec.winner_id === a ? b : a;
+    }
+    function teamName(tid){
+      if(!tid) return "TBD";
+      return teams[tid] ? teams[tid].name : tid;
+    }
+    function matchRefs(m){
+      const refs = [];
+      if(m.a && (m.a.type === 'winner' || m.a.type === 'loser')) refs.push(m.a.ref);
+      if(m.b && (m.b.type === 'winner' || m.b.type === 'loser')) refs.push(m.b.ref);
+      return refs;
+    }
+    function getCenterY(key){
+      if(centerCache[key] !== undefined) return centerCache[key];
+      const entry = MATCH_BY_KEY[key];
+      const { match, roundIdx, matchIdx } = entry;
+      let y;
+      if(roundIdx === 0){
+        y = matchIdx * (MATCH_H + V_GAP) + MATCH_H / 2;
+      } else {
+        const refs = matchRefs(match);
+        const ys = refs.map(getCenterY);
+        y = ys.length ? (ys.reduce((s,v)=>s+v,0) / ys.length) : (matchIdx * (MATCH_H + V_GAP) + MATCH_H/2);
+      }
+      centerCache[key] = y;
+      return y;
+    }
+
+    function makeSlot(teamId, winnerId){
+      const slot = document.createElement("div");
+      let cls = "brk-slot";
+      let label = teamName(teamId);
+      if(!teamId){ cls += " tbd"; label = "TBD"; }
+      else if(winnerId){ cls += (teamId===winnerId) ? " winner" : " loser"; }
+      slot.className = cls;
+      slot.innerHTML = `<span class="brk-tname">${label}</span>
+        <svg class="brk-chk" viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      return slot;
+    }
+
+    function render(){
+      const inner = document.getElementById(innerId);
+      if(!inner) return;
+      inner.innerHTML = "";
+      Object.keys(centerCache).forEach(k=>delete centerCache[k]);
+
+      const totalHeight = rounds[0].matches.length * (MATCH_H + V_GAP) - V_GAP;
+
+      rounds.forEach((round)=>{
+        const col = document.createElement("div");
+        col.className = "brk-round-col";
+        col.style.height = totalHeight + "px";
+        col.style.marginTop = "36px";
+
+        const title = document.createElement("div");
+        title.className = "brk-round-title";
+        title.textContent = round.label;
+        col.appendChild(title);
+
+        round.matches.forEach((m)=>{
+          const a = getTeamA(m);
+          const b = getTeamB(m);
+          const winner = getWinnerByKey(m.key);
+          const isReal = a && b;
+          const centerY = getCenterY(m.key);
+
+          const box = document.createElement("div");
+          box.className = "brk-match" + (isReal ? " clickable" : "");
+          box.dataset.key = m.key;
+          box.style.top = (centerY - MATCH_H/2) + "px";
+
+          box.appendChild(makeSlot(a, winner));
+          box.appendChild(makeSlot(b, winner));
+
+          const tag = document.createElement("div");
+          tag.className = "brk-match-tag";
+          tag.textContent = m.key.toUpperCase();
+          box.appendChild(tag);
+
+          if(isReal){
+            box.addEventListener("click", ()=> openModal(controller, m.key, a, b));
+          }
+          col.appendChild(box);
+        });
+        inner.appendChild(col);
+      });
+      drawConnectors();
+    }
+
+    function drawConnectors(){
+      const wrap = document.getElementById(innerId);
+      if(!wrap) return;
+      const svgNS = "http://www.w3.org/2000/svg";
+      let svg = wrap.querySelector(".brk-connectors");
+      if(svg) svg.remove();
+      svg = document.createElementNS(svgNS,"svg");
+      svg.setAttribute("class","brk-connectors");
+      wrap.prepend(svg);
+
+      const wrapRect = wrap.getBoundingClientRect();
+      svg.setAttribute("width", wrap.scrollWidth);
+      svg.setAttribute("height", wrap.scrollHeight);
+
+      rounds.forEach((round)=>{
+        round.matches.forEach((m)=>{
+          const refs = matchRefs(m);
+          if(!refs.length) return;
+          const targetEl = wrap.querySelector(`.brk-match[data-key="${m.key}"]`);
+          if(!targetEl) return;
+          const t = targetEl.getBoundingClientRect();
+          const tx = t.left - wrapRect.left;
+          const ty = t.top - wrapRect.top + t.height/2;
+          const midX = tx - 20;
+
+          refs.forEach(refKey=>{
+            const srcEl = wrap.querySelector(`.brk-match[data-key="${refKey}"]`);
+            if(!srcEl) return;
+            const s = srcEl.getBoundingClientRect();
+            const sx = s.right - wrapRect.left;
+            const sy = s.top - wrapRect.top + s.height/2;
+            const path = document.createElementNS(svgNS,"path");
+            path.setAttribute("d", `M ${sx} ${sy} H ${midX} V ${ty} H ${tx}`);
+            path.setAttribute("fill","none");
+            path.setAttribute("stroke","#2c3a58");
+            path.setAttribute("stroke-width","1.5");
+            svg.appendChild(path);
+          });
+        });
+      });
+    }
+
+    async function saveResult(rawKey, winnerId){
+      if(!sb) return { ok:false, error:"Supabase belum dikonfigurasi." };
+      try{
+        const { error } = await sb.from(TABLE_NAME).upsert({
+          match_key: storageKey(rawKey),
+          winner_id: winnerId, // null clears a result
+          updated_at: new Date().toISOString(),
+        });
+        if(error) throw error;
+        return { ok:true };
+      }catch(e){
+        console.error(`Gagal menyimpan hasil (${id})`, e);
+        return { ok:false, error:(e && e.message) ? `Gagal menyimpan: ${e.message}` : "Gagal menyimpan hasil. Periksa koneksi internet lalu coba lagi." };
+      }
+    }
+
+    function applyRows(allRows){
+      state = {};
+      const prefix = id + "_";
+      allRows.forEach(row=>{
+        if(row.match_key && row.match_key.indexOf(prefix) === 0){
+          state[row.match_key.slice(prefix.length)] = row;
+        }
+      });
+    }
+
+    const controller = {
+      id, teamName,
+      render,
+      applyRows,
+      hasWinner(rawKey){ return !!(state[rawKey] && state[rawKey].winner_id); },
+      saveResult,
+      setLocal(rawKey,winnerId){
+ if(winnerId){state[rawKey]={winner_id:winnerId};}
+ else{delete state[rawKey];}
+},
+    };
+
+    document.querySelectorAll(`.brk-scrollbtn[data-scroll="${cfg.scrollKey}"]`).forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const dir = parseInt(btn.dataset.dir, 10);
+        document.getElementById(scrollId).scrollBy({left: dir*250, behavior:"smooth"});
+      });
+    });
+
+    return controller;
+  }
+
+  const ctrlPutra = createBracketController({
+    id:"putra", teams:TEAMS_PUTRA, rounds:BRACKET_PUTRA,
+    innerId:"brkInnerPutra", scrollId:"brkScrollPutra", scrollKey:"putra",
+  });
+  const ctrlPutri = createBracketController({
+    id:"putri", teams:TEAMS_PUTRI, rounds:BRACKET_PUTRI,
+    innerId:"brkInnerPutri", scrollId:"brkScrollPutri", scrollKey:"putri",
+  });
+
+  const ALL_CONTROLLERS = [ctrlPutra, ctrlPutri];
+
+  /* =========================================================================
+     SHARED DATA LOADING
+  ========================================================================= */
+  async function loadAllAndRender(){
+    if(!sb){ ALL_CONTROLLERS.forEach(c=>c.render()); return; }
+    try{
+      const { data, error } = await sb.from(TABLE_NAME).select("match_key, winner_id");
+      if(error) throw error;
+      const rows = data || [];
+      ALL_CONTROLLERS.forEach(c=>c.applyRows(rows));
+    }catch(e){
+      console.error("Gagal memuat hasil bagan dari Supabase", e);
+    }
+    ALL_CONTROLLERS.forEach(c=>c.render());
+  }
+
+  function subscribeRealtime(){
+    if(!sb) return;
+    sb.channel("badminton-bracket-results-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:TABLE_NAME }, loadAllAndRender)
+      .subscribe();
+  }
+
+  /* =========================================================================
+     SHARED MODAL
+  ========================================================================= */
+  const modalOverlay = document.getElementById("modalOverlay");
+  const winnerForm = document.getElementById("winnerForm");
+  const modalMsg = document.getElementById("modalMsg");
+  const cancelBtnEl = document.getElementById("modalCancelBtn");
+  let pendingMatch = null; // { controller, matchKey, a, b }
+  let cancelArmed = false;
+
+  function resetCancelBtn(){
+    cancelArmed = false;
+    if(cancelBtnEl) cancelBtnEl.textContent = "Batalkan Hasil";
+  }
+
+  function openModal(controller, matchKey, a, b){
+    pendingMatch = { controller, matchKey, a, b };
+
+    document.getElementById("modalTeamA").textContent = controller.teamName(a);
+    document.getElementById("modalTeamB").textContent = controller.teamName(b);
+
+    const select = document.getElementById("winnerSelect");
+    select.innerHTML = `<option value="">-- Pilih Pemenang --</option>
+      <option value="${a}">${controller.teamName(a)}</option>
+      <option value="${b}">${controller.teamName(b)}</option>`;
+
+    document.getElementById("matchCode").value = "";
+    modalMsg.textContent = "";
+    resetCancelBtn();
+    if(controller.hasWinner && controller.hasWinner(matchKey)){
+      cancelBtnEl.style.display="inline-flex";
+    }else{
+      cancelBtnEl.style.display="none";
+    }
+
+    modalOverlay.classList.add("open");
+  }
+  function closeModal(){
+    modalOverlay.classList.remove("open");
+    pendingMatch = null;
+    resetCancelBtn();
+  }
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  modalOverlay.addEventListener("click", (e)=>{ if(e.target.id === "modalOverlay") closeModal(); });
+
+  winnerForm.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    if(!pendingMatch) return;
+    modalMsg.textContent = "";
+
+    const winnerId = document.getElementById("winnerSelect").value;
+    const code = document.getElementById("matchCode").value.trim();
+
+    if(!winnerId){ modalMsg.textContent = "Pilih pemenang terlebih dahulu."; return; }
+    if(code !== MATCH_CODE){ modalMsg.textContent = "Kode verifikasi salah. Coba lagi."; return; }
+
+    const btn = document.getElementById("modalSubmitBtn");
+    btn.textContent = "Menyimpan...";
+    const { controller, matchKey } = pendingMatch;
+    const result = await controller.saveResult(matchKey, winnerId);
+    btn.textContent = "Simpan";
+    if(!result.ok){ modalMsg.textContent = result.error; return; }
+
+    controller.setLocal(matchKey, winnerId);
+    closeModal();
+    controller.render();
+  });
+
+  cancelBtnEl.addEventListener("click", async ()=>{
+    if(!pendingMatch) return;
+    modalMsg.textContent = "";
+
+    const code = document.getElementById("matchCode").value.trim();
+    if(code !== MATCH_CODE){ modalMsg.textContent = "Kode verifikasi salah. Coba lagi."; return; }
+
+    if(!cancelArmed){
+      cancelArmed = true;
+      cancelBtnEl.textContent = "Yakin? Klik sekali lagi";
+      return;
+    }
+
+    cancelBtnEl.textContent = "Membatalkan...";
+    const { controller, matchKey } = pendingMatch;
+    const result = await controller.saveResult(matchKey, null);
+    if(!result.ok){ modalMsg.textContent = result.error; resetCancelBtn(); return; }
+
+    controller.setLocal(matchKey, null);
+    resetCancelBtn();
+    closeModal();
+    controller.render();
+  });
+
+  window.addEventListener("resize", ()=>{ ALL_CONTROLLERS.forEach(c=>c.render()); });
+
+  (async function init(){
+    await loadAllAndRender();
+    subscribeRealtime();
+  })();
+})();
+</script>
+</body>
+</html>
